@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>AFDAL PREMIUM | Vantablack</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* prevent accidental text selection, but not critical */
+        }
+
+        body {
+            background-color: #000000;
+            background: radial-gradient(circle at center, #0a0a0a 0%, #000000 100%);
+            min-height: 100vh;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            overflow-x: hidden;
+            color: #00ffcc;
+        }
+
+        /* Vantablack theme: deep black, neon accents */
+        .page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow-y: auto;
+            background: #000000;
+            transition: opacity 0.6s cubic-bezier(0.23, 1, 0.32, 1), visibility 0.6s;
+            opacity: 0;
+            visibility: hidden;
+            z-index: 10;
+            padding: 2rem 1.5rem;
+        }
+
+        .page.active {
+            opacity: 1;
+            visibility: visible;
+            z-index: 20;
+        }
+
+        /* custom scroll */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #00ffcc;
+            border-radius: 10px;
+        }
+
+        /* container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+        }
+
+        /* logo bulat */
+        .round-logo {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.4), 0 0 5px #00ffcc;
+            border: 2px solid #00ffcc;
+            background: #000;
+            transition: transform 0.3s ease;
+        }
+        .round-logo:hover {
+            transform: scale(1.02);
+        }
+
+        /* start button */
+        .start-btn {
+            margin-top: 3rem;
+            background: transparent;
+            border: 2px solid #00ffcc;
+            color: #00ffcc;
+            font-size: 2rem;
+            font-weight: bold;
+            font-family: monospace;
+            padding: 1rem 2.5rem;
+            border-radius: 60px;
+            cursor: pointer;
+            letter-spacing: 4px;
+            backdrop-filter: blur(4px);
+            transition: all 0.2s;
+            box-shadow: 0 0 15px rgba(0,255,204,0.3);
+            text-transform: uppercase;
+        }
+        .start-btn:hover {
+            background: #00ffcc20;
+            box-shadow: 0 0 25px #00ffcc;
+            transform: scale(1.02);
+        }
+
+        /* countdown overlay (temporary) */
+        .countdown-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            font-size: 8rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: #00ffcc;
+            text-shadow: 0 0 20px cyan;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .countdown-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* halaman 2 : teks cyber */
+        .cyber-text {
+            font-size: 2.2rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 2.5rem;
+            color: #0f0;
+            text-shadow: 0 0 5px #0f0, 0 0 10px #0f0, 0 0 20px #00ff00;
+            word-break: break-word;
+            letter-spacing: 2px;
+            animation: glitchPulse 1.5s infinite;
+        }
+        @keyframes glitchPulse {
+            0% { text-shadow: 0 0 2px #0f0, 0 0 5px #0f0; }
+            50% { text-shadow: -2px 0 red, 2px 0 blue, 0 0 15px #0f0; }
+            100% { text-shadow: 0 0 2px #0f0, 0 0 5px #0f0; }
+        }
+
+        /* logo kotak & banner */
+        .logo-block {
+            width: 100%;
+            max-width: 100%;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .logo-img {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            border-radius: 16px;
+            box-shadow: 0 0 12px rgba(0,255,204,0.3);
+            transition: transform 0.2s, filter 0.2s;
+            cursor: pointer;
+            background: #0a0a0a;
+        }
+        .logo-img:hover {
+            transform: scale(1.01);
+            filter: brightness(1.05);
+            box-shadow: 0 0 20px cyan;
+        }
+        /* khusus logo pertama (kotak) dan lainnya ukuran asli tetap 2048x640, tapi responsive */
+        .big-logo {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .nex-btn {
+            margin-top: 2rem;
+            background: linear-gradient(45deg, #00aa88, #00ffcc);
+            border: none;
+            padding: 1rem 3rem;
+            font-size: 1.8rem;
+            font-weight: bold;
+            font-family: monospace;
+            color: #000;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 15px #00ffcc;
+            letter-spacing: 2px;
+        }
+        .nex-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px #0ff;
+            background: linear-gradient(45deg, #00ffcc, #00aa88);
+        }
+
+        /* halaman 3 produk */
+        .products-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.2rem;
+            margin: 2rem 0;
+        }
+        .product-card {
+            background: #0b0b0b;
+            border: 1px solid #00ffcc40;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #00ffcc;
+            font-family: monospace;
+            backdrop-filter: blur(2px);
+        }
+        .product-card:hover {
+            background: #00ffcc20;
+            border-color: #00ffcc;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,255,204,0.3);
+        }
+
+        /* modal harga */
+        .price-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .price-modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background: #0e0e0e;
+            border: 2px solid #00ffcc;
+            border-radius: 30px;
+            padding: 2rem;
+            max-width: 90%;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0,255,204,0.5);
+        }
+        .modal-content h3 {
+            color: #0ff;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+        .price-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+        .price-option {
+            background: #1a1a1a;
+            padding: 0.8rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.2rem;
+            transition: 0.1s;
+            color: #0f0;
+            border: 1px solid #00ffcc60;
+        }
+        .price-option:hover {
+            background: #00ffcc30;
+            transform: scale(1.02);
+        }
+        .close-modal {
+            margin-top: 1.5rem;
+            background: #333;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* tombol back / footer */
+        .back-home {
+            margin-top: 2rem;
+            background: transparent;
+            border: 1px solid #00ffcc;
+            color: #0ff;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+
+        /* tambahan style responsif */
+        @media (max-width: 700px) {
+            .cyber-text { font-size: 1.2rem; }
+            .start-btn { font-size: 1.3rem; padding: 0.8rem 1.5rem; }
+            .product-card { font-size: 0.9rem; padding: 0.4rem 1rem; }
+            .round-logo { width: 120px; height: 120px; }
+        }
+        hr {
+            border-color: #00ffcc30;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<!-- PAGE 1 : Start + Logo + Tombol -->
+<div id="page1" class="page active">
+    <div class="container">
+        <img class="round-logo" src="https://files.catbox.moe/e6tmym.jpg" alt="Logo AFDAL">
+        <button id="startBtn" class="start-btn">▶ START</button>
+        <div style="margin-top: 2rem; font-size: 0.8rem; opacity:0.6;">⏣ VANTABLACK DIMENSION</div>
+    </div>
+</div>
+
+<!-- PAGE 2 : Selamat datang + Logos + Nex -->
+<div id="page2" class="page">
+    <div class="container">
+        <div id="dynamicText" class="cyber-text"></div>
+        
+        <!-- logo kotak (pertama) -->
+        <div class="logo-block">
+            <img class="logo-img big-logo" id="logoWa" src="https://files.catbox.moe/1ifl1o.jpg" alt="WA Direct" style="cursor:pointer;">
+        </div>
+        <!-- 4 logo berurutan -->
+        <div class="logo-block">
+            <img class="logo-img big-logo" id="logoChannel" src="https://files.catbox.moe/eflzel.png" alt="WhatsApp Channel">
+        </div>
+        <div class="logo-block">
+            <img class="logo-img big-logo" id="logoIg" src="https://files.catbox.moe/u75dny.png" alt="Instagram">
+        </div>
+        <div class="logo-block">
+            <img class="logo-img big-logo" id="LogoTiktok" src="https://files.catbox.moe/ncjife.png" alt="TikTok">
+        </div>
+        <div class="logo-block">
+            <img class="logo-img big-logo" id="logoExtra" src="https://files.catbox.moe/za4nzj.png" alt="Extra Link">
+        </div>
+        
+        <!-- Tombol Nex -->
+        <button id="nexBtn" class="nex-btn">NEX →</button>
+        <button class="back-home" id="backToHome2">◀ KEMBALI</button>
+    </div>
+</div>
+
+<!-- PAGE 3 : Produk AFDAL STORE -->
+<div id="page3" class="page">
+    <div class="container">
+        <h1 style="color:#0ff; text-shadow:0 0 5px cyan; margin-bottom:1rem;">⚡ AFDAL STORE ⚡</h1>
+        <div class="products-grid" id="productsGrid"></div>
+        <button class="back-home" id="backToHome3">◀ KEMBALI</button>
+    </div>
+</div>
+
+<!-- Countdown overlay -->
+<div id="countdownOverlay" class="countdown-overlay">
+    <span id="countdownNumber">3</span>
+</div>
+
+<!-- Modal harga -->
+<div id="priceModal" class="price-modal">
+    <div class="modal-content">
+        <h3 id="modalTitle">Pilih Harga</h3>
+        <div id="priceListContainer" class="price-list"></div>
+        <button class="close-modal" id="closeModalBtn">Tutup</button>
+    </div>
+</div>
+
+<script>
+    // ---------- DATA PRODUK & HARGA ----------
+    const productsData = {
+        "vps": ["35.000", "45.000", "70.000"],
+        "jasa hd": ["5.000", "10.000", "15.000"],
+        "tutor hd": ["25.000"],
+        "jasa edit am": ["10.000"],
+        "cc hd": ["15.000", "25.000"],
+        "wink premium": ["7.000"],
+        "jasa create website": ["5.000", "10.000", "15.000", "20.000"],
+        "tutor sw hd": ["10.000"],
+        "tutor up tt hd": ["10.000"]
+    };
+
+    // Helper: buka wa.me dengan nomor tujuan
+    const waNumber = "6282348945708";
+    function openWA(optionalMessage = "") {
+        let url = `https://wa.me/${waNumber}`;
+        if (optionalMessage) {
+            url += `?text=${encodeURIComponent(optionalMessage)}`;
+        }
+        window.open(url, "_blank");
+    }
+
+    // Elements
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
+    const page3 = document.getElementById('page3');
+    const startBtn = document.getElementById('startBtn');
+    const countdownOverlay = document.getElementById('countdownOverlay');
+    const countdownNumberSpan = document.getElementById('countdownNumber');
+    const dynamicTextDiv = document.getElementById('dynamicText');
+    const nexBtn = document.getElementById('nexBtn');
+    const backToHome2 = document.getElementById('backToHome2');
+    const backToHome3 = document.getElementById('backToHome3');
+    const productsGrid = document.getElementById('productsGrid');
+    const priceModal = document.getElementById('priceModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const priceListContainer = document.getElementById('priceListContainer');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    let activeProductKey = "";
+
+    // Fungsi ganti halaman dengan transisi smooth
+    function showPage(pageId) {
+        const pages = [page1, page2, page3];
+        pages.forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(pageId);
+        if (target) target.classList.add('active');
+    }
+
+    // Trigger countdown + audio start
+    let audioStart = null;
+    function preloadAudio() {
+        audioStart = new Audio("https://mp3tourl.com/audio/1780384095414-e971a33d-9498-4a20-96a1-4b50846f018a.mp3");
+        audioStart.preload = "auto";
+    }
+    preloadAudio();
+
+    let countdownInterval = null;
+    function startCountdownAndTransition() {
+        if (countdownInterval) clearInterval(countdownInterval);
+        let counter = 3;
+        countdownNumberSpan.innerText = counter;
+        countdownOverlay.classList.add('active');
+        
+        const interval = setInterval(() => {
+            counter--;
+            if (counter >= 1) {
+                countdownNumberSpan.innerText = counter;
+            }
+            if (counter === 0) {
+                clearInterval(interval);
+                // bunyi start
+                if (audioStart) {
+                    audioStart.currentTime = 0;
+                    audioStart.play().catch(e => console.log("audio play error", e));
+                }
+                // hilangkan overlay
+                countdownOverlay.classList.remove('active');
+                // pindah ke halaman 2 dan jalankan animasi teks bertahap
+                showPage('page2');
+                animateTextGradual();
+                // reset status jika diperlukan
+            }
+        }, 200); // 0.2 detik per step, total dari 3->1 butuh 3 step = 0.6 detik + 0.2? waktu tepat: 3 tampil, 0.2dtk jd 2, 0.2dtk jd1, 0.2dtk jd 0 lalu stop. sesuai keinginan.
+        countdownInterval = interval;
+        // safety timeout
+        setTimeout(() => {
+            if (countdownInterval === interval) {
+                clearInterval(interval);
+                if (countdownOverlay.classList.contains('active')) {
+                    countdownOverlay.classList.remove('active');
+                    showPage('page2');
+                    animateTextGradual();
+                }
+            }
+        }, 1000);
+    }
+
+    // animasi teks per kata dalam 1 detik
+    function animateTextGradual() {
+        const fullText = "SELAMAT DATANG DI WEBSITE AFDAL PREMIUM";
+        const words = fullText.split(" ");
+        dynamicTextDiv.innerHTML = "";
+        let currentWordIndex = 0;
+        const totalWords = words.length;
+        const intervalTime = 1000 / totalWords; // sekitar 166ms per kata
+
+        const intervalId = setInterval(() => {
+            if (currentWordIndex < totalWords) {
+                // tambah kata
+                let currentHtml = "";
+                for (let i = 0; i <= currentWordIndex; i++) {
+                    currentHtml += words[i] + " ";
+                }
+                dynamicTextDiv.innerHTML = currentHtml.trim();
+                currentWordIndex++;
+            } else {
+                clearInterval(intervalId);
+                // efek hacker tambahan random glitch (opsional)
+                dynamicTextDiv.style.animation = "glitchPulse 0.8s infinite";
+            }
+        }, intervalTime);
+    }
+
+    // fungsi untuk generate produk di halaman 3
+    function buildProducts() {
+        productsGrid.innerHTML = "";
+        const productNames = Object.keys(productsData);
+        productNames.forEach(prod => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerText = prod.toUpperCase();
+            card.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // tampilkan modal harga untuk produk ini
+                activeProductKey = prod;
+                modalTitle.innerText = prod.toUpperCase();
+                const prices = productsData[prod];
+                priceListContainer.innerHTML = "";
+                prices.forEach(price => {
+                    const priceDiv = document.createElement('div');
+                    priceDiv.className = 'price-option';
+                    priceDiv.innerText = `Rp ${price}`;
+                    priceDiv.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        // klik harga => kirim wa dengan pesan produk dan harga
+                        const message = `Halo AFDAL PREMIUM, saya tertarik dengan produk *${activeProductKey}* dengan harga Rp ${price}.`;
+                        openWA(message);
+                        priceModal.classList.remove('active');
+                    });
+                    priceListContainer.appendChild(priceDiv);
+                });
+                priceModal.classList.add('active');
+            });
+            productsGrid.appendChild(card);
+        });
+    }
+
+    // Inisialisasi link logo di halaman 2
+    function initLogos() {
+        // logo pertama (kotak) -> WA pribadi
+        const logoWa = document.getElementById('logoWa');
+        if (logoWa) logoWa.addEventListener('click', () => openWA("Halo, saya dari website AFDAL PREMIUM"));
+        // logo ke2 (eflzel.png) -> WhatsApp Channel
+        const logoChannel = document.getElementById('logoChannel');
+        if (logoChannel) logoChannel.addEventListener('click', () => window.open('https://whatsapp.com/channel/0029VbBQoP3CMY0923djOh3B', '_blank'));
+        // logo ke3 (u75dny) -> Instagram
+        const logoIg = document.getElementById('logoIg');
+        if (logoIg) logoIg.addEventListener('click', () => window.open('https://www.instagram.com/dal_lonely?igsh=MXVvcXgyb3J2Y3Rvaw==', '_blank'));
+        // logo ke4 (ncjife) -> TikTok
+        const logoTiktok = document.getElementById('LogoTiktok');
+        if (logoTiktok) logoTiktok.addEventListener('click', () => window.open('https://tiktok.com/@afdalpremium1', '_blank'));
+        // logo ke5 (za4nzj) -> optional, tapi diminta? ada 4 logo tambahan? sebenarnya: 1 kotak + 4 = 5 total. yang ke5 juga diarahkan ke WA? tidak disebut. sesuai permintaan: logo pertama (kotak) ke WA, ke2 channel, ke3 ig, ke4 tiktok. untuk logo ke5 (za4nzj.png) tidak disebut link spesifik, saya arahkan ke WA admin sebagai cadangan.
+        const logoExtra = document.getElementById('logoExtra');
+        if (logoExtra) logoExtra.addEventListener('click', () => openWA("Halo, saya tertarik dengan layanan anda (dari logo extra)"));
+    }
+
+    // Event Start
+    startBtn.addEventListener('click', () => {
+        // disable tombol sementara
+        startBtn.style.pointerEvents = 'none';
+        startCountdownAndTransition();
+        // re-enable setelah pindah? tidak masalah karena sudah pindah halaman
+        setTimeout(() => { startBtn.style.pointerEvents = 'auto'; }, 1500);
+    });
+
+    // Nex button : ke halaman 3
+    nexBtn.addEventListener('click', () => {
+        showPage('page3');
+    });
+
+    // Back buttons
+    backToHome2.addEventListener('click', () => showPage('page1'));
+    backToHome3.addEventListener('click', () => showPage('page1'));
+
+    // Close modal
+    closeModalBtn.addEventListener('click', () => {
+        priceModal.classList.remove('active');
+    });
+    // klik background modal juga close
+    priceModal.addEventListener('click', (e) => {
+        if (e.target === priceModal) priceModal.classList.remove('active');
+    });
+
+    // Build halaman produk
+    buildProducts();
+
+    // Set logo event
+    initLogos();
+
+    // Tambahan untuk memastikan audio dimuat dengan interaksi pertama
+    document.body.addEventListener('touchstart', function initAudio() {
+        if (audioStart && audioStart.readyState === 0) {
+            audioStart.load();
+        }
+        document.body.removeEventListener('touchstart', initAudio);
+    }, { once: true });
+
+    // Siapkan juga untuk halaman2 text: jika masuk dari back, teks harus direset ke kosong, tapi saat page2 tampil pertama kali lewat start, sudah dijalankan animate. 
+    // Agar jika user kembali ke page2 dari page3 atau page1, teks tetap utuh? permintaan: halaman2 akan disambut meriah teks muncul bertahap saat halaman pertama kali diakses via start. Jika user kembali ke halaman2 nanti, teks harus tetap lengkap? 
+    // Tapi lebih baik saat pindah ke page2 via back, kita set teks lengkap agar konsisten. 
+    // Override saat showPage page2 dari back, set teks utuh tanpa animasi ulang.
+    // Sederhana: tampilkan teks penuh jika bukan dari start?
+    let firstTimePage2 = true;
+    const originalShowPage = showPage;
+    window.showPage = function(pageId) {
+        if (pageId === 'page2') {
+            if (!firstTimePage2) {
+                // jika sudah pernah ditampilkan, pastikan teks full
+                dynamicTextDiv.innerHTML = "SELAMAT DATANG DI WEBSITE AFDAL PREMIUM";
+                dynamicTextDiv.style.animation = "glitchPulse 1.5s infinite";
+            } else {
+                firstTimePage2 = false;
+            }
+        }
+        originalShowPage(pageId);
+    }.bind(this);
+    // Patch fungsi showPage asli
+    window.originalShowPage = showPage;
+    showPage = function(pageId) {
+        if (pageId === 'page2') {
+            if (!firstTimePage2) {
+                dynamicTextDiv.innerHTML = "SELAMAT DATANG DI WEBSITE AFDAL PREMIUM";
+                dynamicTextDiv.style.animation = "glitchPulse 1.5s infinite";
+            } else {
+                firstTimePage2 = false;
+            }
+        } else if (pageId === 'page1') {
+            // reset jika diperlukan? tidak
+        }
+        const pages = [page1, page2, page3];
+        pages.forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(pageId);
+        if (target) target.classList.add('active');
+    };
+    // re-declare fungsi asli untuk navigasi lain
+    window.showPage = showPage;
+    // fix tombol back dan nex menggunakan fungsi baru
+    nexBtn.onclick = () => showPage('page3');
+    backToHome2.onclick = () => showPage('page1');
+    backToHome3.onclick = () => showPage('page1');
+    // pastikan logo tetap berfungsi ulang
+    initLogos();
+    // generate produk
+    buildProducts();
+
+    // bonus: audio start diputar saat countdown selesai (sudah oke)
+    console.log("Website Vantablack AFDAL PREMIUM siap");
+</script>
+</body>
+</html>
